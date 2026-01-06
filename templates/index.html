@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Wafer Fault Classification</h1>
+    </header>
+    <main>
+    <div class="upload-form">
+        <h2>Upload Image for prediction</h2>
+        <form action="/" method="post" enctype="multipart/form-data">
+            <label for="image">Upload image
+            <input type="file" accept="image/*" id="image" class="image" name="image">
+            </label>
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+    <div class="upload-form">
+        <h2>Upload Image and Label - (for future training)</h2>
+        <form action="/save" method="post" enctype="multipart/form-data">
+            <label for="image">Upload image
+                <input type="file" accept="image/*" id="image" class="image" name="image">
+            </label>
+            <label for="defect">Defect Type :
+            <select name="defect" id="defect">
+                <option value="Center">Center</option>
+                <option value="Donut">Donut</option>
+                <option value="Edge-Loc">Edge-Loc</option>
+                <option value="Edge-Ring">Edge-Ring</option>
+                <option value="Loc">Loc</option>
+                <option value="Random">Random</option>
+                <option value="Scratch">Scratch</option>
+                <option value="Near-full">Near-full</option>
+            </select>
+            </label>
+        <button type="submit">Submit</button>
+    </form>
+    </div>
+    </main>
+
+    <div class="result">
+        {% if result %}
+            <table>
+                <thead>
+                <th>Uploaded Image</th>
+                <th>Predicted Label</th>
+                <th>Summary</th>
+                </thead>
+                <tbody>
+                    <td><img src="{{ url_for('static', filename='processed.png') }}" alt=""></td>
+                    <td>
+                        {% for i in result %}
+                            <p>{{i[0]}} : {{"%.2f" %i[1]}}</p>
+                        {% endfor %}
+                    </td>
+                    {% if result[0][1]<70 %}
+                        <td style="color:red;">Low Confidence in Prediction. Manual inspection needed.</td>
+                    {% else %}
+                        <td style="color:green;">The defect is more likely to be {{summary}}</td>
+                    {% endif %}
+                
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+    
+</body>
+</html>
